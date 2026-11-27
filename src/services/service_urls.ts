@@ -112,6 +112,12 @@ export const SERVICE_URLS = {
     staging: () => 'https://galecms.test.tibalo.dk/api',
     local: () => 'https://galecms.test.tibalo.dk/api',
     mock: () => 'https://localhost:3010/galeapi/api'
+  },
+  course: {
+    production: (d) => `https://course-service.services.${d}`,
+    staging: (d) => `https://staging-course-service.services.${d}`,
+    local: () => 'http://127.0.0.1:4190',
+    mock: () => 'https://localhost:3010/services/courseservice'
   }
 } as const satisfies Record<string, ServiceLocations>;
 

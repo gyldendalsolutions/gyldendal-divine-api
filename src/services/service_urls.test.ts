@@ -10,6 +10,7 @@ import {
 import BaseService from './base_service.js';
 import { AIBotService } from './ai_bot_service.js';
 import { CookieConsentLog } from './cookie_consent_log.js';
+import { CourseService } from './course_service.js';
 import { HighlightService } from './highlight_service.js';
 import { PdfGeneratorService } from './pdf_generator.js';
 import { PollyService } from './polly_service.js';
@@ -86,6 +87,12 @@ const EXPECTED: Record<ServiceName, Record<string, string>> = {
     staging: 'https://galecms.test.tibalo.dk/api',
     local: 'https://galecms.test.tibalo.dk/api',
     test: 'https://localhost:3010/galeapi/api'
+  },
+  course: {
+    production: 'https://course-service.services.systime.dk',
+    staging: 'https://staging-course-service.services.systime.dk',
+    local: 'http://127.0.0.1:4190',
+    test: 'https://localhost:3010/services/courseservice'
   }
 };
 
@@ -141,11 +148,11 @@ describe('SERVICE_URLS', () => {
 
 describe('GALE_QA_URL', () => {
   // Written out, like EXPECTED above, so a drifting host or path fails here.
-  test('is Gale CMS\'s QA installation', () => {
+  test("is Gale CMS's QA installation", () => {
     assert.equal(GALE_QA_URL, 'https://galecms.qa.tibalo.dk/api');
   });
 
-  test('is no environment\'s own quiz endpoint, so overriding with it moves', () => {
+  test("is no environment's own quiz endpoint, so overriding with it moves", () => {
     for (const environment of ENVIRONMENTS) {
       assert.notEqual(
         resolveServiceUrl('quiz', environment, 'systime.dk'),
@@ -166,16 +173,19 @@ describe('a service resolves its own entry', () => {
     ['aiBot', AIBotService],
     ['cookieConsentLog', CookieConsentLog],
     ['polly', PollyService],
-    ['quiz', QuizService]
+    ['quiz', QuizService],
+    ['course', CourseService]
   ];
 
   for (const [service, Service] of services) {
     test(`${Service.name} is wired to ${service}`, () => {
       for (const environment of ENVIRONMENTS) {
-        const instance = new (Service as new (options: {
-          environment: string;
-          myAccountId: string;
-        }) => BaseService)({
+        const instance = new (
+          Service as new (options: {
+            environment: string;
+            myAccountId: string;
+          }) => BaseService
+        )({
           environment,
           myAccountId: 'SYSTIMEMYACCOUNT'
         });

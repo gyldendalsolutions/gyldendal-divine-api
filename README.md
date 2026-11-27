@@ -8,12 +8,12 @@ Every service resolves its base URL from the `environment` passed to the
 constructor (the `installationpurpose` of the TYPO3 installation), unless
 `serviceUrl` is given explicitly.
 
-| environment | resolves to |
-|---|---|
-| `production` | production services |
-| `development`, `testing` | staging services |
-| `local` | services running on this machine, see table below |
-| `test` | the Playwright mock server on `https://localhost:3010/services/<name>` |
+| environment              | resolves to                                                            |
+| ------------------------ | ---------------------------------------------------------------------- |
+| `production`             | production services                                                    |
+| `development`, `testing` | staging services                                                       |
+| `local`                  | services running on this machine, see table below                      |
+| `test`                   | the Playwright mock server on `https://localhost:3010/services/<name>` |
 
 ### Local services
 
@@ -29,18 +29,19 @@ first on macOS, where an IPv4-only mapping is not listening. The `test`
 environment keeps localhost, because the Playwright mock server's certificate
 is issued for that name.
 
-| service | local URL | source of the port |
-|---|---|---|
-| user settings | `http://127.0.0.1:4110` | `user_settings_service` docker-compose (DynamoDB 4111, admin 4112) |
-| highlight | `http://127.0.0.1:4120` | `systime_highlight_server` docker-compose-development (DynamoDB 4121, admin 4122, pgvector 4123) |
-| pdf generator | `http://127.0.0.1:4130` | `pdf_generation_service` docker-compose-development |
-| writing task | `http://127.0.0.1:4140` | `stepwise_task_server` docker-compose-development (DynamoDB 4141, admin 4142) |
-| solr proxy | `http://127.0.0.1:4150` | `solr-proxy` docker-compose-development (solr itself 4151) |
-| tagging | `http://127.0.0.1:4160` | reserved here; the repo has no development compose yet |
-| AI bot | `http://127.0.0.1:4170` | reserved here; `ai-bot-service` main.py defaults to 3100 |
-| cookie consent log | `http://127.0.0.1:4180` | reserved here; `cookie_consent_service` compose defaults to 1337 |
-| polly | `http://127.0.0.1:3200` | `systime-appear-polly` docker-compose-development; its container port 3000 is taken by nuxt dev. Synthesis needs AWS credentials, and the container's CORS preflight currently rejects the `Authorization` header this SDK sends |
-| quiz (Gale CMS) | `https://galecms.test.tibalo.dk/api` | no local Gale, shared test instance |
+| service            | local URL                            | source of the port                                                                                                                                                                                                               |
+| ------------------ | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| user settings      | `http://127.0.0.1:4110`              | `user_settings_service` docker-compose (DynamoDB 4111, admin 4112)                                                                                                                                                               |
+| highlight          | `http://127.0.0.1:4120`              | `systime_highlight_server` docker-compose-development (DynamoDB 4121, admin 4122, pgvector 4123)                                                                                                                                 |
+| pdf generator      | `http://127.0.0.1:4130`              | `pdf_generation_service` docker-compose-development                                                                                                                                                                              |
+| writing task       | `http://127.0.0.1:4140`              | `stepwise_task_server` docker-compose-development (DynamoDB 4141, admin 4142)                                                                                                                                                    |
+| solr proxy         | `http://127.0.0.1:4150`              | `solr-proxy` docker-compose-development (solr itself 4151)                                                                                                                                                                       |
+| tagging            | `http://127.0.0.1:4160`              | reserved here; the repo has no development compose yet                                                                                                                                                                           |
+| AI bot             | `http://127.0.0.1:4170`              | reserved here; `ai-bot-service` main.py defaults to 3100                                                                                                                                                                         |
+| cookie consent log | `http://127.0.0.1:4180`              | reserved here; `cookie_consent_service` compose defaults to 1337                                                                                                                                                                 |
+| polly              | `http://127.0.0.1:3200`              | `systime-appear-polly` docker-compose-development; its container port 3000 is taken by nuxt dev. Synthesis needs AWS credentials, and the container's CORS preflight currently rejects the `Authorization` header this SDK sends |
+| course             | `http://127.0.0.1:4190`              | reserved here; the service has no development compose yet                                                                                                                                                                        |
+| quiz (Gale CMS)    | `https://galecms.test.tibalo.dk/api` | no local Gale, shared test instance                                                                                                                                                                                              |
 
 Gale also has a QA installation, which is not an environment of its own —
 `quiz` is the only service that has one. It is exported as `GALE_QA_URL` and
@@ -49,7 +50,9 @@ applied as an override, so the URL stays in this package:
 ```ts
 import { GALE_QA_URL } from '@gyldendalas/gyldendal-divine-api';
 
-environmentOverrides: { quiz: GALE_QA_URL }
+environmentOverrides: {
+  quiz: GALE_QA_URL;
+}
 ```
 
 TYPO3 asks for it per site through `site.sso.sso_overrides.galeQaEndpointEnabled`.
@@ -67,19 +70,19 @@ an individual service resolves in, keyed by the service names in
 
 ```ts
 const divine = {
-  environment,          // the installationpurpose, as always
+  environment, // the installationpurpose, as always
   myAccountId,
   environmentOverrides: { highlight: 'local' }
 };
 
-new HighlightService(divine);   // http://127.0.0.1:4120
-new TaggingService(divine);     // https://staging-tagging.services.systime.dk
+new HighlightService(divine); // http://127.0.0.1:4120
+new TaggingService(divine); // https://staging-tagging.services.systime.dk
 ```
 
 Build that object once where the application starts and hand the same one to
 every service, so the mix lives in a single place.
 
-Note that it names an *environment*, not a URL. The override keeps reading
+Note that it names an _environment_, not a URL. The override keeps reading
 the table, so a service that moves — including the local port of the very
 service you overrode — still moves for you on the next version of this
 package. That is the whole point of keeping the URLs in here, and a caller
@@ -90,7 +93,9 @@ port, a tunnel, a colleague's branch deploy — an override may be a URL
 instead:
 
 ```ts
-environmentOverrides: { highlight: 'http://127.0.0.1:9999' }
+environmentOverrides: {
+  highlight: 'http://127.0.0.1:9999';
+}
 ```
 
 `serviceUrl` still works and still beats everything else. It is the right
@@ -135,5 +140,8 @@ send it somewhere other than `console.warn`, which this package writes to
 nowhere else:
 
 ```ts
-new HighlightService({ ...divine, onOverride: ({ message }) => logger.warn(message) });
+new HighlightService({
+  ...divine,
+  onOverride: ({ message }) => logger.warn(message)
+});
 ```
