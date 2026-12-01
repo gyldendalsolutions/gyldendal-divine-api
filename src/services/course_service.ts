@@ -18,18 +18,57 @@ export interface CourseReference {
   children?: CourseReference[];
 }
 
+export interface CourseLink {
+  label: string;
+  url: string;
+}
+
 export interface CourseLesson {
   id: string;
   title: string;
+  description?: string;
+  links?: CourseLink[];
   references: CourseReference[];
 }
 
 export interface ResolvedCourse {
   id: string;
   title: string;
+  introduction?: string;
   presentation: CoursePresentation;
   sources: CourseSource[];
   lessons: CourseLesson[];
+}
+
+export interface CourseWriteRequest {
+  document: string;
+  title?: string;
+}
+
+export interface CourseLinkReport {
+  lesson: string;
+  url: string;
+}
+
+export interface CourseSkippedLink extends CourseLinkReport {
+  reason: string;
+}
+
+export interface CourseWriteResult {
+  id: string;
+  url: string;
+  lessons: number;
+  references: number;
+  external: CourseLinkReport[];
+  skipped: CourseSkippedLink[];
+}
+
+export interface CourseListItem {
+  id: string;
+  title: string;
+  url: string;
+  updatedAt: string;
+  lessons: number;
 }
 
 export interface CoursePageResponse {
@@ -68,6 +107,56 @@ export class CourseService extends BaseService {
     timeout?: number;
   }): Promise<CoursePageResponse> {
     const url = `${this.getUrlPrefix()}/courses/${encodeURIComponent(courseId)}/pages/${encodeURIComponent(isbn)}/${uid}`;
+    const headers: HeadersInit = new Headers();
+
+    const response = await this.getAsync({ url, headers, timeout });
+    return response.json();
+  }
+
+  async createCourse({
+    document,
+    title,
+    timeout = 30000
+  }: CourseWriteRequest & { timeout?: number }): Promise<CourseWriteResult> {
+    const url = `${this.getUrlPrefix()}/courses`;
+    const headers: HeadersInit = new Headers();
+
+    headers.append('Content-Type', 'application/json');
+    const response = await this.postAsync({
+      url,
+      headers,
+      body: JSON.stringify({ document, title }),
+      timeout
+    });
+    return response.json();
+  }
+
+  async updateCourse({
+    courseId,
+    document,
+    title,
+    timeout = 30000
+  }: CourseWriteRequest & {
+    courseId: string;
+    timeout?: number;
+  }): Promise<CourseWriteResult> {
+    const url = `${this.getUrlPrefix()}/courses/${encodeURIComponent(courseId)}`;
+    const headers: HeadersInit = new Headers();
+
+    headers.append('Content-Type', 'application/json');
+    const response = await this.putAsync({
+      url,
+      headers,
+      body: JSON.stringify({ document, title }),
+      timeout
+    });
+    return response.json();
+  }
+
+  async listMyCourses({ timeout = 5000 }: { timeout?: number } = {}): Promise<
+    CourseListItem[]
+  > {
+    const url = `${this.getUrlPrefix()}/courses?owner=me`;
     const headers: HeadersInit = new Headers();
 
     const response = await this.getAsync({ url, headers, timeout });
