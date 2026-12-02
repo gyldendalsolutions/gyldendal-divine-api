@@ -43,6 +43,7 @@ export interface ResolvedCourse {
 export interface CourseWriteRequest {
   document: string;
   title?: string;
+  presentation?: CoursePresentation;
 }
 
 export interface CourseLinkReport {
@@ -69,6 +70,7 @@ export interface CourseListItem {
   url: string;
   updatedAt: string;
   lessons: number;
+  presentation: CoursePresentation;
 }
 
 export interface CoursePageResponse {
@@ -116,6 +118,7 @@ export class CourseService extends BaseService {
   async createCourse({
     document,
     title,
+    presentation,
     timeout = 30000
   }: CourseWriteRequest & { timeout?: number }): Promise<CourseWriteResult> {
     const url = `${this.getUrlPrefix()}/courses`;
@@ -125,7 +128,7 @@ export class CourseService extends BaseService {
     const response = await this.postAsync({
       url,
       headers,
-      body: JSON.stringify({ document, title }),
+      body: JSON.stringify({ document, title, presentation }),
       timeout
     });
     return response.json();
@@ -135,6 +138,7 @@ export class CourseService extends BaseService {
     courseId,
     document,
     title,
+    presentation,
     timeout = 30000
   }: CourseWriteRequest & {
     courseId: string;
@@ -147,7 +151,7 @@ export class CourseService extends BaseService {
     const response = await this.putAsync({
       url,
       headers,
-      body: JSON.stringify({ document, title }),
+      body: JSON.stringify({ document, title, presentation }),
       timeout
     });
     return response.json();
