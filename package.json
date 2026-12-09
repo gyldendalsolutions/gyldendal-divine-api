@@ -8,21 +8,21 @@
     "build": "tsdown",
     "test": "node --import tsx/esm --test 'src/**/*.test.ts'"
   },
-  "packageManager": "pnpm@12.6.0",
+  "packageManager": "pnpm@12.26.0",
   "dependencies": {
     "@gyldendalsolutions/divine-contracts": "^0.7.0",
-    "uuid": "^14.0.2"
+    "uuid": "^14.0.3"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/node": "^24.13.6",
-    "eslint": "^10.11.0",
-    "globals": "^17.12.0",
+    "@types/node": "^24.19.4",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
     "jiti": "^2.7.0",
-    "tsdown": "^0.23.0",
+    "tsdown": "^0.23.8",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.70.1"
+    "typescript-eslint": "^8.74.0"
   },
   "license": "MIT",
   "repository": {
