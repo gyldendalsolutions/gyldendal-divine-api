@@ -2,6 +2,7 @@ import BaseService from './base_service.js';
 
 export type CoursePageState = 'granted' | 'locked' | 'dead';
 export type CoursePresentation = 'thematic' | 'chronological';
+export type CourseReferenceSection = 'homework' | 'material';
 
 export interface CourseSource {
   isbn: string;
@@ -14,6 +15,8 @@ export interface CourseReference {
   uid: number;
   title: string;
   description?: string;
+  section?: CourseReferenceSection;
+  note?: string;
   state: CoursePageState;
   children?: CourseReference[];
 }
@@ -27,6 +30,7 @@ export interface CourseLesson {
   id: string;
   title: string;
   description?: string;
+  teacherPlan?: string;
   links?: CourseLink[];
   references: CourseReference[];
 }
@@ -35,6 +39,7 @@ export interface ResolvedCourse {
   id: string;
   title: string;
   introduction?: string;
+  teacherPlan?: string;
   presentation: CoursePresentation;
   sources: CourseSource[];
   lessons: CourseLesson[];
